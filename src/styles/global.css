@@ -21,9 +21,9 @@
   --text-light: #f6f2e9;
   --text-soft: rgba(246, 242, 233, 0.76);
 
-  --font-display: 'Bricolage Grotesque', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
-  --font-body: 'Noto Sans TC', 'Microsoft JhengHei', system-ui, sans-serif;
-  --font-mono: 'Space Mono', 'Noto Sans TC', monospace;
+  --font-display: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif;
+  --font-body: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif;
+  --font-mono: 'Noto Serif TC', 'PMingLiU', 'Songti TC', serif;
 }
 
 *,

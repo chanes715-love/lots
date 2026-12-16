@@ -10,7 +10,7 @@ function formatFileTimestamp(date: Date): string {
 
 function sanitizeFileBase(name: string): string {
   const cleaned = name.replace(/[\\/:*?"<>|]/g, '').trim();
-  return cleaned || '長安國小';
+  return cleaned || '長安國小聯誼賓果活動';
 }
 
 /**
@@ -20,7 +20,7 @@ function sanitizeFileBase(name: string): string {
 export async function exportHistoryToExcel(
   history: DrawnRecord[],
   endNumber: number,
-  machineTitle = '長安國小'
+  machineTitle = '長安國小聯誼賓果活動'
 ): Promise<string> {
   const chronological = [...history].sort((a, b) => a.drawIndex - b.drawIndex);
 
@@ -56,16 +56,20 @@ export async function exportHistoryToExcel(
 
   const fileName = `${sanitizeFileBase(machineTitle)}_抽號紀錄_${formatFileTimestamp(new Date())}.xlsx`;
 
-  await writeXlsxFile(rows, {
-    sheet: '抽號紀錄',
-    columns: [
-      { width: 12 },
-      { width: 12 },
-      { width: 14 },
-      { width: 14 },
-      { width: 14 },
-    ],
-  }).toFile(fileName);
+  await writeXlsxFile(
+    rows,
+    {
+      sheet: '抽號紀錄',
+      columns: [
+        { width: 12 },
+        { width: 12 },
+        { width: 14 },
+        { width: 14 },
+        { width: 14 },
+      ],
+    },
+    { fontFamily: 'Noto Serif TC' }
+  ).toFile(fileName);
 
   return fileName;
 }

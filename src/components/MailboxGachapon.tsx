@@ -404,7 +404,7 @@ export function MailboxGachapon({
         const label = formatBallNumber(b.ballNumber, maxNum);
         const fontSize = label.length >= 3 ? b.r * 0.58 : b.r * 0.74;
         ctx.fillStyle = '#1D1815';
-        ctx.font = `800 ${fontSize}px "Space Mono", "Noto Sans TC", monospace`;
+        ctx.font = `900 ${fontSize}px "Noto Serif TC", "PMingLiU", serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(label, 0, 1);
