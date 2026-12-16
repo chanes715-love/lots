@@ -13,8 +13,8 @@ import {
 import { soundEngine } from './services/soundEngine';
 
 const STORAGE_KEY = 'red-mailbox-gachapon:v1';
-const DEFAULT_TITLE = '紅郵箱扭蛋抽號機';
-const DEFAULT_SUBTITLE = '復古鑄鐵紅郵箱 × 動態物理號碼球拉桿扭蛋';
+const DEFAULT_TITLE = '長安國小扭蛋抽號機';
+const LEGACY_DEFAULT_TITLE = '紅郵箱扭蛋抽號機';
 
 interface PersistedRecord {
   id: string;
@@ -25,7 +25,6 @@ interface PersistedRecord {
 
 interface SavedState {
   machineTitle: string;
-  machineSubtitle: string;
   ballCount: number;
   startNumber: number;
   drawMode: DrawMode;
@@ -42,7 +41,6 @@ function buildBallPool(ballCount: number, startNumber: number): number[] {
 function loadSavedState(): SavedState {
   const defaults: SavedState = {
     machineTitle: DEFAULT_TITLE,
-    machineSubtitle: DEFAULT_SUBTITLE,
     ballCount: 30,
     startNumber: 1,
     drawMode: 'no-repeat',
@@ -57,7 +55,6 @@ function loadSavedState(): SavedState {
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<{
       machineTitle: string;
-      machineSubtitle: string;
       ballCount: number;
       startNumber: number;
       drawMode: DrawMode;
@@ -67,14 +64,10 @@ function loadSavedState(): SavedState {
       history: unknown;
     }>;
 
+    const rawTitle =
+      typeof parsed.machineTitle === 'string' ? parsed.machineTitle.trim().slice(0, 40) : '';
     const machineTitle =
-      typeof parsed.machineTitle === 'string' && parsed.machineTitle.trim().length > 0
-        ? parsed.machineTitle.trim().slice(0, 40)
-        : defaults.machineTitle;
-    const machineSubtitle =
-      typeof parsed.machineSubtitle === 'string'
-        ? parsed.machineSubtitle.trim().slice(0, 60)
-        : defaults.machineSubtitle;
+      rawTitle.length > 0 && rawTitle !== LEGACY_DEFAULT_TITLE ? rawTitle : defaults.machineTitle;
 
     const ballCount =
       typeof parsed.ballCount === 'number' && parsed.ballCount >= 1 && parsed.ballCount <= 200
@@ -129,7 +122,6 @@ function loadSavedState(): SavedState {
 
     return {
       machineTitle,
-      machineSubtitle,
       ballCount,
       startNumber,
       drawMode,
@@ -171,10 +163,8 @@ function formatNowTime(): string {
 export function App() {
   const initialState = useMemo(() => loadSavedState(), []);
   const [machineTitle, setMachineTitle] = useState<string>(initialState.machineTitle);
-  const [machineSubtitle, setMachineSubtitle] = useState<string>(initialState.machineSubtitle);
   const [isEditingBrand, setIsEditingBrand] = useState<boolean>(false);
   const [draftTitle, setDraftTitle] = useState<string>(initialState.machineTitle);
-  const [draftSubtitle, setDraftSubtitle] = useState<string>(initialState.machineSubtitle);
   const titleInputRef = useRef<HTMLInputElement | null>(null);
 
   const [ballCount, setBallCount] = useState<number>(initialState.ballCount);
@@ -202,7 +192,7 @@ export function App() {
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   useEffect(() => {
-    document.title = `${machineTitle}｜Red Postbox Gachapon`;
+    document.title = machineTitle;
   }, [machineTitle]);
 
   useEffect(() => {
@@ -225,7 +215,6 @@ export function App() {
         STORAGE_KEY,
         JSON.stringify({
           machineTitle,
-          machineSubtitle,
           ballCount,
           startNumber,
           drawMode,
@@ -240,7 +229,6 @@ export function App() {
     }
   }, [
     machineTitle,
-    machineSubtitle,
     ballCount,
     startNumber,
     drawMode,
@@ -382,30 +370,24 @@ export function App() {
 
   const handleOpenBrandEditor = () => {
     setDraftTitle(machineTitle);
-    setDraftSubtitle(machineSubtitle);
     setIsEditingBrand(true);
   };
 
   const handleSaveBrand = (e?: React.FormEvent) => {
     e?.preventDefault();
     const nextTitle = draftTitle.trim().slice(0, 40) || DEFAULT_TITLE;
-    const nextSubtitle = draftSubtitle.trim().slice(0, 60);
     setMachineTitle(nextTitle);
-    setMachineSubtitle(nextSubtitle);
     setIsEditingBrand(false);
   };
 
   const handleResetDefaultBrand = () => {
     setDraftTitle(DEFAULT_TITLE);
-    setDraftSubtitle(DEFAULT_SUBTITLE);
     setMachineTitle(DEFAULT_TITLE);
-    setMachineSubtitle(DEFAULT_SUBTITLE);
     setIsEditingBrand(false);
   };
 
   const handleCancelBrand = () => {
     setDraftTitle(machineTitle);
-    setDraftSubtitle(machineSubtitle);
     setIsEditingBrand(false);
   };
 
@@ -455,18 +437,9 @@ export function App() {
                   maxLength={40}
                   value={draftTitle}
                   onChange={(e) => setDraftTitle(e.target.value)}
-                  placeholder="輸入扭蛋機名稱（例如：三年二班抽座號）"
+                  placeholder="輸入扭蛋機名稱"
                   aria-label="扭蛋機名稱"
                   className="brand-title-input"
-                />
-                <input
-                  type="text"
-                  maxLength={60}
-                  value={draftSubtitle}
-                  onChange={(e) => setDraftSubtitle(e.target.value)}
-                  placeholder="副標題（選填，可留空）"
-                  aria-label="扭蛋機副標題"
-                  className="brand-sub-input"
                 />
               </div>
               <div className="brand-editor-actions">
@@ -504,20 +477,11 @@ export function App() {
                   className="brand-edit-trigger"
                   onClick={handleOpenBrandEditor}
                   aria-label="編輯扭蛋機名稱"
-                  title="修改扭蛋機名稱與副標題"
+                  title="修改扭蛋機名稱"
                 >
                   ✎ 修改名稱
                 </button>
               </div>
-              {machineSubtitle && (
-                <p
-                  className="brand-sub brand-sub--editable"
-                  onClick={handleOpenBrandEditor}
-                  title="點擊修改副標題"
-                >
-                  {machineSubtitle}
-                </p>
-              )}
             </div>
           )}
         </div>

@@ -10,7 +10,7 @@ function formatFileTimestamp(date: Date): string {
 
 function sanitizeFileBase(name: string): string {
   const cleaned = name.replace(/[\\/:*?"<>|]/g, '').trim();
-  return cleaned || '紅郵箱扭蛋抽號機';
+  return cleaned || '長安國小扭蛋抽號機';
 }
 
 /**
@@ -20,7 +20,7 @@ function sanitizeFileBase(name: string): string {
 export async function exportHistoryToExcel(
   history: DrawnRecord[],
   endNumber: number,
-  machineTitle = '紅郵箱扭蛋抽號機'
+  machineTitle = '長安國小扭蛋抽號機'
 ): Promise<string> {
   const chronological = [...history].sort((a, b) => a.drawIndex - b.drawIndex);
 
