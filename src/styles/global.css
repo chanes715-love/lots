@@ -460,8 +460,8 @@ input:focus-visible {
   position: absolute;
   left: 50%;
   top: 84.5%;
-  width: 56px;
-  height: 56px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   z-index: 5;
   transform: translate(-50%, -50%);
@@ -485,14 +485,14 @@ input:focus-visible {
 }
 
 .chute-capsule-badge {
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   background: #fffdf7;
   color: var(--ink-charcoal);
   border: 1.5px solid var(--cap-top);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 0.9rem;
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -1630,14 +1630,14 @@ input:focus-visible {
   }
 
   .chute-capsule {
-    width: 46px;
-    height: 46px;
+    width: 52px;
+    height: 52px;
   }
 
   .chute-capsule-badge {
-    width: 26px;
-    height: 26px;
-    font-size: 0.74rem;
+    width: 29px;
+    height: 29px;
+    font-size: 0.8rem;
   }
 
   .opened-capsule-pill {

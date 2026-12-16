@@ -37,7 +37,7 @@ const GLOBE_CX = 236;
 const GLOBE_CY = 382;
 const GLOBE_RX = 200;
 const GLOBE_RY = 138;
-const MAX_VISIBLE_BALLS = 40;
+const MAX_VISIBLE_BALLS = 32;
 
 const CONFETTI_COLORS = ['#E03128', '#DFB354', '#FAF5E8', '#3B82C4', '#2EA474', '#F49D37'];
 
@@ -54,10 +54,12 @@ function selectVisibleSample(remainingBalls: number[], maxVisible: number): numb
 }
 
 function getBallRadius(visibleCount: number): number {
-  if (visibleCount <= 10) return 30;
-  if (visibleCount <= 18) return 26;
-  if (visibleCount <= 28) return 22.5;
-  return 19.5;
+  if (visibleCount <= 8) return 40;
+  if (visibleCount <= 12) return 36;
+  if (visibleCount <= 18) return 31.5;
+  if (visibleCount <= 24) return 28;
+  if (visibleCount <= 30) return 25.5;
+  return 24;
 }
 
 const ASSET_BASE = import.meta.env.BASE_URL;
@@ -389,18 +391,18 @@ export function MailboxGachapon({
         ctx.stroke();
 
         // Crisp circular white number medallion right on the capsule
-        const badgeR = b.r * 0.58;
+        const badgeR = b.r * 0.62;
         ctx.beginPath();
         ctx.arc(0, 0, badgeR, 0, Math.PI * 2);
         ctx.fillStyle = '#FFFDF7';
         ctx.fill();
         ctx.strokeStyle = b.theme.topDark;
-        ctx.lineWidth = 1.2;
+        ctx.lineWidth = 1.35;
         ctx.stroke();
 
         // Actual ball number printed clearly inside the medallion
         const label = formatBallNumber(b.ballNumber, maxNum);
-        const fontSize = label.length >= 3 ? b.r * 0.54 : b.r * 0.68;
+        const fontSize = label.length >= 3 ? b.r * 0.58 : b.r * 0.74;
         ctx.fillStyle = '#1D1815';
         ctx.font = `800 ${fontSize}px "Space Mono", "Noto Sans TC", monospace`;
         ctx.textAlign = 'center';
