@@ -38,6 +38,9 @@ export function HistoryBoard({
         <div className="history-title-group">
           <h2 className="panel-title">已抽出號碼紀錄</h2>
           <span className="history-count-badge">{history.length} 顆</span>
+          <span className="history-saved-badge" title="抽號紀錄與剩餘球池會自動保存在本機瀏覽器中，重新整理不會遺失">
+            已自動保存
+          </span>
         </div>
 
         {history.length > 0 && (

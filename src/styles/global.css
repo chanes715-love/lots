@@ -1101,6 +1101,16 @@ input:focus-visible {
   color: var(--text-light);
 }
 
+.history-saved-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(46, 164, 116, 0.18);
+  border: 1px solid rgba(78, 194, 146, 0.35);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #8ee6c0;
+}
+
 .history-actions {
   display: flex;
   gap: 8px;

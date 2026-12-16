@@ -14,45 +14,114 @@ import { soundEngine } from './services/soundEngine';
 
 const STORAGE_KEY = 'red-mailbox-gachapon:v1';
 
-interface SavedConfig {
+interface PersistedRecord {
+  id: string;
+  drawIndex: number;
+  number: number;
+  timestamp: string;
+}
+
+interface SavedState {
   ballCount: number;
   startNumber: number;
   drawMode: DrawMode;
   soundEnabled: boolean;
   autoSpotlight: boolean;
-}
-
-function loadSavedConfig(): SavedConfig {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) throw new Error('empty');
-    const parsed = JSON.parse(raw) as Partial<SavedConfig>;
-    return {
-      ballCount:
-        typeof parsed.ballCount === 'number' && parsed.ballCount >= 1 && parsed.ballCount <= 200
-          ? Math.floor(parsed.ballCount)
-          : 30,
-      startNumber:
-        typeof parsed.startNumber === 'number' && parsed.startNumber >= 0 && parsed.startNumber <= 9999
-          ? Math.floor(parsed.startNumber)
-          : 1,
-      drawMode: parsed.drawMode === 'with-replacement' ? 'with-replacement' : 'no-repeat',
-      soundEnabled: parsed.soundEnabled !== false,
-      autoSpotlight: parsed.autoSpotlight === true,
-    };
-  } catch {
-    return {
-      ballCount: 30,
-      startNumber: 1,
-      drawMode: 'no-repeat',
-      soundEnabled: true,
-      autoSpotlight: false,
-    };
-  }
+  remainingBalls: number[];
+  history: DrawnRecord[];
 }
 
 function buildBallPool(ballCount: number, startNumber: number): number[] {
   return Array.from({ length: ballCount }, (_, idx) => startNumber + idx);
+}
+
+function loadSavedState(): SavedState {
+  const defaults: SavedState = {
+    ballCount: 30,
+    startNumber: 1,
+    drawMode: 'no-repeat',
+    soundEnabled: true,
+    autoSpotlight: false,
+    remainingBalls: buildBallPool(30, 1),
+    history: [],
+  };
+
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return defaults;
+    const parsed = JSON.parse(raw) as Partial<{
+      ballCount: number;
+      startNumber: number;
+      drawMode: DrawMode;
+      soundEnabled: boolean;
+      autoSpotlight: boolean;
+      remainingBalls: unknown;
+      history: unknown;
+    }>;
+
+    const ballCount =
+      typeof parsed.ballCount === 'number' && parsed.ballCount >= 1 && parsed.ballCount <= 200
+        ? Math.floor(parsed.ballCount)
+        : defaults.ballCount;
+    const startNumber =
+      typeof parsed.startNumber === 'number' && parsed.startNumber >= 0 && parsed.startNumber <= 9999
+        ? Math.floor(parsed.startNumber)
+        : defaults.startNumber;
+    const drawMode: DrawMode =
+      parsed.drawMode === 'with-replacement' ? 'with-replacement' : 'no-repeat';
+    const soundEnabled = parsed.soundEnabled !== false;
+    const autoSpotlight = parsed.autoSpotlight === true;
+
+    const endNumber = startNumber + ballCount - 1;
+    let history: DrawnRecord[] = [];
+    if (Array.isArray(parsed.history)) {
+      history = parsed.history
+        .filter(
+          (item): item is PersistedRecord =>
+            typeof item === 'object' &&
+            item !== null &&
+            typeof (item as PersistedRecord).id === 'string' &&
+            typeof (item as PersistedRecord).drawIndex === 'number' &&
+            typeof (item as PersistedRecord).number === 'number' &&
+            typeof (item as PersistedRecord).timestamp === 'string'
+        )
+        .map((item) => ({
+          id: item.id,
+          drawIndex: item.drawIndex,
+          number: item.number,
+          theme: getThemeForBall(item.number),
+          timestamp: item.timestamp,
+        }));
+    }
+
+    let remainingBalls: number[];
+    if (Array.isArray(parsed.remainingBalls)) {
+      const validSet = new Set<number>();
+      for (const n of parsed.remainingBalls) {
+        if (typeof n === 'number' && Number.isInteger(n) && n >= startNumber && n <= endNumber) {
+          validSet.add(n);
+        }
+      }
+      remainingBalls =
+        drawMode === 'with-replacement'
+          ? buildBallPool(ballCount, startNumber)
+          : Array.from(validSet).sort((a, b) => a - b);
+    } else {
+      remainingBalls = buildBallPool(ballCount, startNumber);
+    }
+
+    return {
+      ballCount,
+      startNumber,
+      drawMode,
+      soundEnabled,
+      autoSpotlight,
+      remainingBalls,
+      history,
+    };
+  } catch {
+    return defaults;
+  }
 }
 
 function pickFairIndex(length: number): number {
@@ -81,17 +150,15 @@ function formatNowTime(): string {
 }
 
 export function App() {
-  const initialConfig = useMemo(() => loadSavedConfig(), []);
-  const [ballCount, setBallCount] = useState<number>(initialConfig.ballCount);
-  const [startNumber, setStartNumber] = useState<number>(initialConfig.startNumber);
-  const [drawMode, setDrawMode] = useState<DrawMode>(initialConfig.drawMode);
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(initialConfig.soundEnabled);
-  const [autoSpotlight, setAutoSpotlight] = useState<boolean>(initialConfig.autoSpotlight);
+  const initialState = useMemo(() => loadSavedState(), []);
+  const [ballCount, setBallCount] = useState<number>(initialState.ballCount);
+  const [startNumber, setStartNumber] = useState<number>(initialState.startNumber);
+  const [drawMode, setDrawMode] = useState<DrawMode>(initialState.drawMode);
+  const [soundEnabled, setSoundEnabled] = useState<boolean>(initialState.soundEnabled);
+  const [autoSpotlight, setAutoSpotlight] = useState<boolean>(initialState.autoSpotlight);
 
-  const [remainingBalls, setRemainingBalls] = useState<number[]>(() =>
-    buildBallPool(initialConfig.ballCount, initialConfig.startNumber)
-  );
-  const [history, setHistory] = useState<DrawnRecord[]>([]);
+  const [remainingBalls, setRemainingBalls] = useState<number[]>(initialState.remainingBalls);
+  const [history, setHistory] = useState<DrawnRecord[]>(initialState.history);
   const [phase, setPhase] = useState<GachaponPhase>('idle');
   const [pendingRecord, setPendingRecord] = useState<DrawnRecord | null>(null);
   const [spotlightRecord, setSpotlightRecord] = useState<DrawnRecord | null>(null);
@@ -111,6 +178,12 @@ export function App() {
   useEffect(() => {
     soundEngine.setEnabled(soundEnabled);
     try {
+      const compactHistory: PersistedRecord[] = history.map((item) => ({
+        id: item.id,
+        drawIndex: item.drawIndex,
+        number: item.number,
+        timestamp: item.timestamp,
+      }));
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
@@ -119,12 +192,14 @@ export function App() {
           drawMode,
           soundEnabled,
           autoSpotlight,
+          remainingBalls,
+          history: compactHistory,
         })
       );
     } catch {
       // ignore storage quota failures
     }
-  }, [ballCount, startNumber, drawMode, soundEnabled, autoSpotlight]);
+  }, [ballCount, startNumber, drawMode, soundEnabled, autoSpotlight, remainingBalls, history]);
 
   const isBusy = phase === 'pulling' || phase === 'tumbling' || phase === 'dispensing';
   const canDraw = !isBusy && remainingBalls.length > 0;
