@@ -13,8 +13,8 @@ import {
 import { soundEngine } from './services/soundEngine';
 
 const STORAGE_KEY = 'red-mailbox-gachapon:v1';
-const DEFAULT_TITLE = '長安國小扭蛋抽號機';
-const LEGACY_DEFAULT_TITLE = '紅郵箱扭蛋抽號機';
+const DEFAULT_TITLE = '樹義國小';
+const LEGACY_DEFAULT_TITLES = new Set(['紅郵箱扭蛋抽號機', '長安國小扭蛋抽號機']);
 
 interface PersistedRecord {
   id: string;
@@ -67,7 +67,7 @@ function loadSavedState(): SavedState {
     const rawTitle =
       typeof parsed.machineTitle === 'string' ? parsed.machineTitle.trim().slice(0, 40) : '';
     const machineTitle =
-      rawTitle.length > 0 && rawTitle !== LEGACY_DEFAULT_TITLE ? rawTitle : defaults.machineTitle;
+      rawTitle.length > 0 && !LEGACY_DEFAULT_TITLES.has(rawTitle) ? rawTitle : defaults.machineTitle;
 
     const ballCount =
       typeof parsed.ballCount === 'number' && parsed.ballCount >= 1 && parsed.ballCount <= 200
