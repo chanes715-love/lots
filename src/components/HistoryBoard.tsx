@@ -5,6 +5,7 @@ import { exportHistoryToExcel } from '../services/excelExport';
 interface HistoryBoardProps {
   history: DrawnRecord[];
   endNumber: number;
+  machineTitle: string;
   disabled: boolean;
   onSelectRecord: (record: DrawnRecord) => void;
   onClearHistory: () => void;
@@ -13,6 +14,7 @@ interface HistoryBoardProps {
 export function HistoryBoard({
   history,
   endNumber,
+  machineTitle,
   disabled,
   onSelectRecord,
   onClearHistory,
@@ -39,7 +41,7 @@ export function HistoryBoard({
     if (history.length === 0 || exportStatus === 'exporting') return;
     setExportStatus('exporting');
     try {
-      await exportHistoryToExcel(history, endNumber);
+      await exportHistoryToExcel(history, endNumber, machineTitle);
       setExportStatus('done');
       window.setTimeout(() => setExportStatus('idle'), 2000);
     } catch {

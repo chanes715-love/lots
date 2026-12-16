@@ -108,6 +108,8 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 14px;
+  min-width: 0;
+  flex: 1 1 auto;
 }
 
 .postal-emblem {
@@ -124,6 +126,17 @@ input:focus-visible {
   flex-shrink: 0;
 }
 
+.brand-text-block {
+  min-width: 0;
+}
+
+.brand-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+}
+
 .brand-title {
   margin: 0;
   font-family: var(--font-display);
@@ -131,12 +144,118 @@ input:focus-visible {
   font-weight: 900;
   letter-spacing: 0.03em;
   color: var(--text-light);
+  word-break: break-word;
+}
+
+.brand-title--editable,
+.brand-sub--editable {
+  cursor: pointer;
+}
+
+.brand-title--editable:hover {
+  color: var(--brass-light);
+}
+
+.brand-edit-trigger {
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px dashed var(--border-brass-soft);
+  background: rgba(223, 179, 84, 0.08);
+  color: var(--brass-light);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.brand-edit-trigger:hover {
+  border-style: solid;
+  border-color: var(--brass-gold);
+  background: rgba(223, 179, 84, 0.2);
 }
 
 .brand-sub {
   margin: 2px 0 0;
   font-size: 0.84rem;
   color: var(--text-soft);
+  word-break: break-word;
+}
+
+.brand-editor {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  flex: 1 1 320px;
+  max-width: 680px;
+}
+
+.brand-editor-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.brand-title-input,
+.brand-sub-input {
+  width: 100%;
+  border-radius: 9px;
+  border: 1.5px solid var(--border-brass-strong);
+  background: rgba(7, 20, 15, 0.88);
+  color: var(--text-light);
+  padding: 6px 11px;
+}
+
+.brand-title-input {
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.brand-sub-input {
+  font-size: 0.84rem;
+  border-color: var(--border-brass-soft);
+}
+
+.brand-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.brand-edit-save {
+  padding: 7px 14px;
+  border-radius: 9px;
+  border: 1px solid var(--brass-light);
+  background: var(--red-enamel);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.brand-edit-save:hover {
+  filter: brightness(1.08);
+}
+
+.brand-edit-ghost {
+  padding: 7px 11px;
+  border-radius: 9px;
+  border: 1px solid var(--border-brass-soft);
+  background: rgba(10, 29, 22, 0.72);
+  color: var(--text-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.brand-edit-ghost:hover {
+  border-color: var(--brass-gold);
+  color: var(--text-light);
 }
 
 .sound-pill {
@@ -1465,6 +1584,22 @@ input:focus-visible {
 
   .brand-title {
     font-size: 1.15rem;
+  }
+
+  .brand-edit-trigger {
+    padding: 3px 7px;
+    font-size: 0.68rem;
+  }
+
+  .brand-title-input,
+  .brand-sub-input {
+    font-size: 1rem;
+    min-height: 40px;
+  }
+
+  .brand-edit-save,
+  .brand-edit-ghost {
+    min-height: 36px;
   }
 
   .brand-sub {

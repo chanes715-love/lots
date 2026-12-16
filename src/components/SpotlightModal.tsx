@@ -4,6 +4,7 @@ import { formatBallNumber, type DrawnRecord } from '../domain/types';
 interface SpotlightModalProps {
   record: DrawnRecord | null;
   endNumber: number;
+  machineTitle: string;
   canDrawNext: boolean;
   onClose: () => void;
   onDrawNext: () => void;
@@ -12,6 +13,7 @@ interface SpotlightModalProps {
 export function SpotlightModal({
   record,
   endNumber,
+  machineTitle,
   canDrawNext,
   onClose,
   onDrawNext,
@@ -44,7 +46,9 @@ export function SpotlightModal({
         <div className="airmail-ribbon" aria-hidden="true" />
 
         <div className="spotlight-top-bar">
-          <span className="spotlight-seq-pill">紅郵箱扭蛋・第 {record.drawIndex} 抽</span>
+          <span className="spotlight-seq-pill">
+            {machineTitle}・第 {record.drawIndex} 抽
+          </span>
           <button
             type="button"
             className="spotlight-close-btn"

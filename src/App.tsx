@@ -13,6 +13,8 @@ import {
 import { soundEngine } from './services/soundEngine';
 
 const STORAGE_KEY = 'red-mailbox-gachapon:v1';
+const DEFAULT_TITLE = '紅郵箱扭蛋抽號機';
+const DEFAULT_SUBTITLE = '復古鑄鐵紅郵箱 × 動態物理號碼球拉桿扭蛋';
 
 interface PersistedRecord {
   id: string;
@@ -22,6 +24,8 @@ interface PersistedRecord {
 }
 
 interface SavedState {
+  machineTitle: string;
+  machineSubtitle: string;
   ballCount: number;
   startNumber: number;
   drawMode: DrawMode;
@@ -37,6 +41,8 @@ function buildBallPool(ballCount: number, startNumber: number): number[] {
 
 function loadSavedState(): SavedState {
   const defaults: SavedState = {
+    machineTitle: DEFAULT_TITLE,
+    machineSubtitle: DEFAULT_SUBTITLE,
     ballCount: 30,
     startNumber: 1,
     drawMode: 'no-repeat',
@@ -50,6 +56,8 @@ function loadSavedState(): SavedState {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return defaults;
     const parsed = JSON.parse(raw) as Partial<{
+      machineTitle: string;
+      machineSubtitle: string;
       ballCount: number;
       startNumber: number;
       drawMode: DrawMode;
@@ -58,6 +66,15 @@ function loadSavedState(): SavedState {
       remainingBalls: unknown;
       history: unknown;
     }>;
+
+    const machineTitle =
+      typeof parsed.machineTitle === 'string' && parsed.machineTitle.trim().length > 0
+        ? parsed.machineTitle.trim().slice(0, 40)
+        : defaults.machineTitle;
+    const machineSubtitle =
+      typeof parsed.machineSubtitle === 'string'
+        ? parsed.machineSubtitle.trim().slice(0, 60)
+        : defaults.machineSubtitle;
 
     const ballCount =
       typeof parsed.ballCount === 'number' && parsed.ballCount >= 1 && parsed.ballCount <= 200
@@ -111,6 +128,8 @@ function loadSavedState(): SavedState {
     }
 
     return {
+      machineTitle,
+      machineSubtitle,
       ballCount,
       startNumber,
       drawMode,
@@ -151,6 +170,13 @@ function formatNowTime(): string {
 
 export function App() {
   const initialState = useMemo(() => loadSavedState(), []);
+  const [machineTitle, setMachineTitle] = useState<string>(initialState.machineTitle);
+  const [machineSubtitle, setMachineSubtitle] = useState<string>(initialState.machineSubtitle);
+  const [isEditingBrand, setIsEditingBrand] = useState<boolean>(false);
+  const [draftTitle, setDraftTitle] = useState<string>(initialState.machineTitle);
+  const [draftSubtitle, setDraftSubtitle] = useState<string>(initialState.machineSubtitle);
+  const titleInputRef = useRef<HTMLInputElement | null>(null);
+
   const [ballCount, setBallCount] = useState<number>(initialState.ballCount);
   const [startNumber, setStartNumber] = useState<number>(initialState.startNumber);
   const [drawMode, setDrawMode] = useState<DrawMode>(initialState.drawMode);
@@ -176,6 +202,17 @@ export function App() {
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   useEffect(() => {
+    document.title = `${machineTitle}｜Red Postbox Gachapon`;
+  }, [machineTitle]);
+
+  useEffect(() => {
+    if (isEditingBrand) {
+      titleInputRef.current?.focus();
+      titleInputRef.current?.select();
+    }
+  }, [isEditingBrand]);
+
+  useEffect(() => {
     soundEngine.setEnabled(soundEnabled);
     try {
       const compactHistory: PersistedRecord[] = history.map((item) => ({
@@ -187,6 +224,8 @@ export function App() {
       window.localStorage.setItem(
         STORAGE_KEY,
         JSON.stringify({
+          machineTitle,
+          machineSubtitle,
           ballCount,
           startNumber,
           drawMode,
@@ -199,7 +238,17 @@ export function App() {
     } catch {
       // ignore storage quota failures
     }
-  }, [ballCount, startNumber, drawMode, soundEnabled, autoSpotlight, remainingBalls, history]);
+  }, [
+    machineTitle,
+    machineSubtitle,
+    ballCount,
+    startNumber,
+    drawMode,
+    soundEnabled,
+    autoSpotlight,
+    remainingBalls,
+    history,
+  ]);
 
   const isBusy = phase === 'pulling' || phase === 'tumbling' || phase === 'dispensing';
   const canDraw = !isBusy && remainingBalls.length > 0;
@@ -331,6 +380,35 @@ export function App() {
     }
   };
 
+  const handleOpenBrandEditor = () => {
+    setDraftTitle(machineTitle);
+    setDraftSubtitle(machineSubtitle);
+    setIsEditingBrand(true);
+  };
+
+  const handleSaveBrand = (e?: React.FormEvent) => {
+    e?.preventDefault();
+    const nextTitle = draftTitle.trim().slice(0, 40) || DEFAULT_TITLE;
+    const nextSubtitle = draftSubtitle.trim().slice(0, 60);
+    setMachineTitle(nextTitle);
+    setMachineSubtitle(nextSubtitle);
+    setIsEditingBrand(false);
+  };
+
+  const handleResetDefaultBrand = () => {
+    setDraftTitle(DEFAULT_TITLE);
+    setDraftSubtitle(DEFAULT_SUBTITLE);
+    setMachineTitle(DEFAULT_TITLE);
+    setMachineSubtitle(DEFAULT_SUBTITLE);
+    setIsEditingBrand(false);
+  };
+
+  const handleCancelBrand = () => {
+    setDraftTitle(machineTitle);
+    setDraftSubtitle(machineSubtitle);
+    setIsEditingBrand(false);
+  };
+
   return (
     <div className="app-viewport">
       {/* Subtle architectural brass frame & ambient studio light */}
@@ -358,10 +436,90 @@ export function App() {
               />
             </svg>
           </div>
-          <div>
-            <h1 className="brand-title">紅郵箱扭蛋抽號機</h1>
-            <p className="brand-sub">復古鑄鐵紅郵箱 × 動態物理號碼球拉桿扭蛋</p>
-          </div>
+
+          {isEditingBrand ? (
+            <form
+              className="brand-editor"
+              onSubmit={handleSaveBrand}
+              onKeyDown={(e) => {
+                if (e.key === 'Escape') {
+                  e.preventDefault();
+                  handleCancelBrand();
+                }
+              }}
+            >
+              <div className="brand-editor-fields">
+                <input
+                  ref={titleInputRef}
+                  type="text"
+                  maxLength={40}
+                  value={draftTitle}
+                  onChange={(e) => setDraftTitle(e.target.value)}
+                  placeholder="輸入扭蛋機名稱（例如：三年二班抽座號）"
+                  aria-label="扭蛋機名稱"
+                  className="brand-title-input"
+                />
+                <input
+                  type="text"
+                  maxLength={60}
+                  value={draftSubtitle}
+                  onChange={(e) => setDraftSubtitle(e.target.value)}
+                  placeholder="副標題（選填，可留空）"
+                  aria-label="扭蛋機副標題"
+                  className="brand-sub-input"
+                />
+              </div>
+              <div className="brand-editor-actions">
+                <button type="submit" className="brand-edit-save">
+                  儲存
+                </button>
+                <button
+                  type="button"
+                  className="brand-edit-ghost"
+                  onClick={handleResetDefaultBrand}
+                >
+                  恢復預設
+                </button>
+                <button
+                  type="button"
+                  className="brand-edit-ghost"
+                  onClick={handleCancelBrand}
+                >
+                  取消
+                </button>
+              </div>
+            </form>
+          ) : (
+            <div className="brand-text-block">
+              <div className="brand-title-row">
+                <h1
+                  className="brand-title brand-title--editable"
+                  onClick={handleOpenBrandEditor}
+                  title="點擊修改扭蛋機名稱"
+                >
+                  {machineTitle}
+                </h1>
+                <button
+                  type="button"
+                  className="brand-edit-trigger"
+                  onClick={handleOpenBrandEditor}
+                  aria-label="編輯扭蛋機名稱"
+                  title="修改扭蛋機名稱與副標題"
+                >
+                  ✎ 修改名稱
+                </button>
+              </div>
+              {machineSubtitle && (
+                <p
+                  className="brand-sub brand-sub--editable"
+                  onClick={handleOpenBrandEditor}
+                  title="點擊修改副標題"
+                >
+                  {machineSubtitle}
+                </p>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="top-bar-actions">
@@ -418,6 +576,7 @@ export function App() {
           <HistoryBoard
             history={history}
             endNumber={endNumber}
+            machineTitle={machineTitle}
             disabled={isBusy}
             onSelectRecord={(rec) => setSpotlightRecord(rec)}
             onClearHistory={handleRefillAll}
@@ -428,6 +587,7 @@ export function App() {
       <SpotlightModal
         record={spotlightRecord}
         endNumber={endNumber}
+        machineTitle={machineTitle}
         canDrawNext={remainingBalls.length > 0 && !isBusy}
         onClose={() => setSpotlightRecord(null)}
         onDrawNext={triggerDraw}

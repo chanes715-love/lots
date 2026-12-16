@@ -8,13 +8,19 @@ function formatFileTimestamp(date: Date): string {
   )}${pad(date.getMinutes())}${pad(date.getSeconds())}`;
 }
 
+function sanitizeFileBase(name: string): string {
+  const cleaned = name.replace(/[\\/:*?"<>|]/g, '').trim();
+  return cleaned || '紅郵箱扭蛋抽號機';
+}
+
 /**
  * Exports drawn gachapon records as a native `.xlsx` Excel workbook
  * sorted chronologically from draw #1 to the latest draw.
  */
 export async function exportHistoryToExcel(
   history: DrawnRecord[],
-  endNumber: number
+  endNumber: number,
+  machineTitle = '紅郵箱扭蛋抽號機'
 ): Promise<string> {
   const chronological = [...history].sort((a, b) => a.drawIndex - b.drawIndex);
 
@@ -48,7 +54,7 @@ export async function exportHistoryToExcel(
     ]),
   ];
 
-  const fileName = `紅郵箱扭蛋抽號紀錄_${formatFileTimestamp(new Date())}.xlsx`;
+  const fileName = `${sanitizeFileBase(machineTitle)}_抽號紀錄_${formatFileTimestamp(new Date())}.xlsx`;
 
   await writeXlsxFile(rows, {
     sheet: '抽號紀錄',
