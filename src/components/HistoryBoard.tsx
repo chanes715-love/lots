@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { formatBallNumber, type DrawnRecord } from '../domain/types';
+import { exportHistoryToExcel } from '../services/excelExport';
 
 interface HistoryBoardProps {
   history: DrawnRecord[];
@@ -17,10 +18,12 @@ export function HistoryBoard({
   onClearHistory,
 }: HistoryBoardProps) {
   const [copied, setCopied] = useState(false);
+  const [exportStatus, setExportStatus] = useState<'idle' | 'exporting' | 'done'>('idle');
 
   const handleCopy = async () => {
     if (history.length === 0) return;
-    const text = history
+    const chronological = [...history].sort((a, b) => a.drawIndex - b.drawIndex);
+    const text = chronological
       .map((item) => `第${item.drawIndex}抽：${formatBallNumber(item.number, endNumber)}號`)
       .join('\n');
     try {
@@ -29,6 +32,18 @@ export function HistoryBoard({
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
       setCopied(false);
+    }
+  };
+
+  const handleExportExcel = async () => {
+    if (history.length === 0 || exportStatus === 'exporting') return;
+    setExportStatus('exporting');
+    try {
+      await exportHistoryToExcel(history, endNumber);
+      setExportStatus('done');
+      window.setTimeout(() => setExportStatus('idle'), 2000);
+    } catch {
+      setExportStatus('idle');
     }
   };
 
@@ -45,6 +60,18 @@ export function HistoryBoard({
 
         {history.length > 0 && (
           <div className="history-actions">
+            <button
+              type="button"
+              className="ghost-action-btn ghost-action-btn--excel"
+              disabled={exportStatus === 'exporting'}
+              onClick={handleExportExcel}
+            >
+              {exportStatus === 'exporting'
+                ? '匯出中…'
+                : exportStatus === 'done'
+                  ? '已匯出 ✓'
+                  : '匯出 Excel'}
+            </button>
             <button
               type="button"
               className="ghost-action-btn"

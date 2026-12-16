@@ -1132,6 +1132,18 @@ input:focus-visible {
   color: var(--text-light);
 }
 
+.ghost-action-btn--excel {
+  border-color: rgba(78, 194, 146, 0.45);
+  color: #a7f3d0;
+  background: rgba(33, 122, 87, 0.22);
+}
+
+.ghost-action-btn--excel:hover:not(:disabled) {
+  border-color: #6ee7b7;
+  color: #ecfdf5;
+  background: rgba(33, 122, 87, 0.4);
+}
+
 .ghost-action-btn--danger:hover:not(:disabled) {
   border-color: #f87171;
   color: #fecaca;
