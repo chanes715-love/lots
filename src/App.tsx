@@ -13,8 +13,8 @@ import {
 import { soundEngine } from './services/soundEngine';
 
 const STORAGE_KEY = 'red-mailbox-gachapon:v1';
-const DEFAULT_TITLE = '樹義國小';
-const LEGACY_DEFAULT_TITLES = new Set(['紅郵箱扭蛋抽號機', '長安國小扭蛋抽號機']);
+const DEFAULT_TITLE = '長安國小';
+const LEGACY_DEFAULT_TITLES = new Set(['紅郵箱扭蛋抽號機', '長安國小扭蛋抽號機', '樹義國小']);
 
 interface PersistedRecord {
   id: string;
