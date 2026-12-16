@@ -37,15 +37,21 @@ body {
   margin: 0;
   padding: 0;
   min-height: 100%;
+  overflow-x: clip;
   background: radial-gradient(circle at 28% 18%, #1e4b3b 0%, var(--bg-postal-mid) 38%, var(--bg-postal-deep) 100%);
   color: var(--text-light);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
 input {
   font-family: inherit;
+}
+
+button {
+  touch-action: manipulation;
 }
 
 button:focus-visible,
@@ -56,13 +62,18 @@ input:focus-visible {
 
 .app-viewport {
   position: relative;
-  min-height: 100vh;
+  min-height: 100dvh;
   max-width: 1320px;
   margin: 0 auto;
-  padding: 12px 24px 20px;
+  padding:
+    max(12px, env(safe-area-inset-top))
+    max(24px, env(safe-area-inset-right))
+    max(20px, env(safe-area-inset-bottom))
+    max(24px, env(safe-area-inset-left));
   display: flex;
   flex-direction: column;
   gap: 12px;
+  overflow-x: clip;
 }
 
 .studio-spotlight {
@@ -894,7 +905,8 @@ input:focus-visible {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin-bottom: 12px;
 }
 
@@ -1089,6 +1101,7 @@ input:focus-visible {
 .history-title-group {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -1113,7 +1126,8 @@ input:focus-visible {
 
 .history-actions {
   display: flex;
-  gap: 8px;
+  flex-wrap: wrap;
+  gap: 7px;
 }
 
 .ghost-action-btn {
@@ -1227,8 +1241,9 @@ input:focus-visible {
 
 .spotlight-stamp-card {
   width: min(560px, 94vw);
+  max-height: 92dvh;
+  overflow-y: auto;
   border-radius: 22px;
-  overflow: hidden;
   background: var(--stamp-paper);
   color: var(--ink-charcoal);
   border: 3px solid var(--brass-gold);
@@ -1332,6 +1347,7 @@ input:focus-visible {
 .spotlight-actions {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
   padding: 16px 22px 22px;
   border-top: 1px dashed rgba(30, 25, 22, 0.18);
@@ -1363,38 +1379,297 @@ input:focus-visible {
   filter: brightness(1.06);
 }
 
-/* ==================== Responsive & Reduced Motion ==================== */
-@media (max-width: 920px) {
+/* ==================== Responsive (Tablet & Mobile) & Reduced Motion ==================== */
+
+/* Compact Laptop / Tablet Landscape (961px - 1120px) */
+@media (max-width: 1120px) {
+  .main-stage-grid {
+    grid-template-columns: minmax(300px, 0.92fr) minmax(340px, 1.08fr);
+    gap: 20px;
+  }
+
+  .machine-assembly {
+    width: min(248px, 60vw);
+    margin-right: 44px;
+  }
+}
+
+/* Tablet Portrait & Small Landscape (<= 960px) */
+@media (max-width: 960px) {
   .app-viewport {
-    padding: 14px 16px 28px;
+    padding:
+      max(14px, env(safe-area-inset-top))
+      max(20px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(20px, env(safe-area-inset-left));
+    gap: 16px;
   }
 
   .main-stage-grid {
     grid-template-columns: 1fr;
-    gap: 22px;
+    gap: 20px;
+    max-width: 680px;
+    width: 100%;
+    margin: 0 auto;
   }
 
   .machine-assembly {
-    width: min(260px, 64vw);
-    margin-right: 40px;
+    width: min(252px, 56vw);
+    margin-right: min(56px, 13vw);
+  }
+
+  .machine-footer-action {
+    max-width: 420px;
+  }
+
+  .right-console-column {
+    gap: 16px;
+  }
+
+  .stamp-display-frame {
+    min-height: 196px;
+  }
+
+  .history-chip-grid {
+    max-height: 220px;
   }
 }
 
-@media (max-width: 520px) {
-  .top-bar {
-    flex-direction: column;
-    align-items: flex-start;
+/* Mobile Phones (<= 600px) */
+@media (max-width: 600px) {
+  .app-viewport {
+    padding:
+      max(12px, env(safe-area-inset-top))
+      max(14px, env(safe-area-inset-right))
+      max(28px, env(safe-area-inset-bottom))
+      max(14px, env(safe-area-inset-left));
+    gap: 14px;
   }
 
+  .top-bar {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+
+  .brand-lockup {
+    gap: 10px;
+  }
+
+  .postal-emblem {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+  }
+
+  .brand-title {
+    font-size: 1.15rem;
+  }
+
+  .brand-sub {
+    font-size: 0.76rem;
+  }
+
+  .sound-pill {
+    padding: 7px 12px;
+    font-size: 0.78rem;
+  }
+
+  /* Keep red mailbox + right-side pull lever + cue cleanly inside 360px-430px phones */
+  .machine-assembly {
+    width: min(206px, 52vw);
+    margin-right: min(60px, 16vw);
+  }
+
+  .machine-floor-shadow {
+    width: 210px;
+    bottom: 84px;
+  }
+
+  .lever-cue {
+    right: 0;
+    top: -22px;
+    padding: 3px 8px;
+    font-size: 0.7rem;
+  }
+
+  .chute-capsule {
+    width: 46px;
+    height: 46px;
+  }
+
+  .chute-capsule-badge {
+    width: 26px;
+    height: 26px;
+    font-size: 0.74rem;
+  }
+
+  .opened-capsule-pill {
+    padding: 5px 11px;
+    font-size: 0.78rem;
+  }
+
+  .pull-cta-btn {
+    min-height: 48px;
+    padding: 12px 16px;
+    font-size: 0.98rem;
+  }
+
+  .machine-hint {
+    font-size: 0.76rem;
+  }
+
+  /* Result stamp card */
+  .result-card-header {
+    padding: 12px 14px 8px;
+    gap: 8px;
+  }
+
+  .result-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .spotlight-btn {
+    min-height: 36px;
+    padding: 6px 12px;
+  }
+
+  .stamp-display-frame {
+    margin: 2px 12px 12px;
+    min-height: 172px;
+    padding: 16px 12px;
+  }
+
+  .stamp-number-hero {
+    font-size: clamp(4.4rem, 20vw, 6.2rem);
+  }
+
+  .postmark-seal {
+    width: 58px;
+    height: 58px;
+    right: 8px;
+    top: 8px;
+    opacity: 0.78;
+  }
+
+  .postmark-seal-top {
+    font-size: 0.54rem;
+  }
+
+  .postmark-seal-mid {
+    font-size: 0.64rem;
+  }
+
+  .postmark-seal-bot {
+    font-size: 0.48rem;
+  }
+
+  .pool-meter {
+    padding: 0 14px 14px;
+  }
+
+  /* Controls & Touch Targets (>= 44px for inputs/steppers) */
+  .panel-card {
+    padding: 14px;
+  }
+
+  .config-grid {
+    grid-template-columns: 1fr 110px;
+    gap: 10px;
+  }
+
+  .stepper-row {
+    grid-template-columns: 42px 1fr 42px;
+  }
+
+  .stepper-btn,
+  .number-input {
+    min-height: 42px;
+    height: 42px;
+    font-size: 1rem;
+  }
+
+  .preset-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+
+  .preset-chip {
+    min-height: 38px;
+    padding: 6px 8px;
+    text-align: center;
+  }
+
+  .mode-and-reset-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .segmented-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 100%;
+  }
+
+  .seg-btn {
+    min-height: 38px;
+    text-align: center;
+  }
+
+  .refill-btn {
+    min-height: 42px;
+    width: 100%;
+  }
+
+  .history-actions {
+    width: 100%;
+  }
+
+  .ghost-action-btn {
+    flex: 1 1 auto;
+    min-height: 36px;
+    text-align: center;
+  }
+
+  .spotlight-body {
+    padding: 14px 18px 20px;
+  }
+
+  .spotlight-giant-number {
+    font-size: clamp(5.5rem, 26vw, 8.5rem);
+  }
+
+  .spotlight-actions {
+    padding: 14px 16px 18px;
+  }
+
+  .spotlight-secondary-btn,
+  .spotlight-primary-btn {
+    flex: 1 1 130px;
+    min-height: 44px;
+  }
+}
+
+/* Very narrow phones (<= 375px) */
+@media (max-width: 375px) {
   .config-grid {
     grid-template-columns: 1fr;
   }
 
-  .postmark-seal {
-    width: 64px;
-    height: 64px;
-    right: 10px;
-    top: 10px;
+  .machine-assembly {
+    width: min(192px, 51vw);
+    margin-right: 54px;
+  }
+}
+
+/* Touch-only devices & narrow mobile screens: hide desktop keyboard shortcut hint */
+@media (hover: none) and (pointer: coarse), (max-width: 600px) {
+  .keyboard-only-hint {
+    display: none;
   }
 }
 

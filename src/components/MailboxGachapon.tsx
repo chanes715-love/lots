@@ -648,7 +648,11 @@ export function MailboxGachapon({
           </span>
         </button>
         <p className="machine-hint">
-          可直接<strong>向下拖曳右側紅色手柄</strong>、點擊按鈕，或按鍵盤 <kbd>Space</kbd> 抽號
+          可直接<strong>向下拖曳右側紅色手柄</strong>或點擊按鈕
+          <span className="keyboard-only-hint">
+            ，或按鍵盤 <kbd>Space</kbd>
+          </span>
+          抽號
         </p>
       </div>
     </div>
