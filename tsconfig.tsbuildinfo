@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/controlpanel.tsx","./src/components/historyboard.tsx","./src/components/mailboxgachapon.tsx","./src/components/resultstage.tsx","./src/components/spotlightmodal.tsx","./src/domain/types.ts","./src/services/soundengine.ts"],"version":"5.9.3"}
